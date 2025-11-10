@@ -1,0 +1,251 @@
+/* =======================================
+   GLOBAL RESET + BASE STYLES
+   ======================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+body {
+  background-color: #f4f6fa;
+  color: #333;
+  line-height: 1.6;
+  font-size: 16px;
+  min-height: 100vh;
+}
+
+/* =======================================
+   HEADER / NAVBAR (Modern Gradient)
+   ======================================= */
+.topbar {
+  background: linear-gradient(90deg, #1a73e8, #0f5cc9);
+  color: #fff;
+  padding: 14px 0;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.topbar .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 90%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.brand-link {
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  transition: transform 0.2s ease;
+}
+
+.brand-link:hover {
+  transform: scale(1.05);
+}
+
+/* NAVIGATION LINKS */
+.nav {
+  display: flex;
+  gap: 15px;
+}
+
+.nav a {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  padding: 8px 18px;
+  border-radius: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.nav a:hover {
+  background: #fff;
+  color: #1a73e8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(26, 115, 232, 0.3);
+}
+
+/* Highlight active link (optional if you add .active class in HTML) */
+.nav a.active {
+  background: #fff;
+  color: #1a73e8;
+  font-weight: 600;
+}
+
+/* =======================================
+   MAIN CONTAINER + PANEL
+   ======================================= */
+.container {
+  width: 90%;
+  max-width: 900px;
+  margin: 30px auto;
+}
+
+.panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 25px 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* =======================================
+   TYPOGRAPHY
+   ======================================= */
+h1, h2, h3 {
+  color: #1a1a1a;
+  margin-bottom: 15px;
+}
+
+p {
+  margin-bottom: 10px;
+}
+
+.muted {
+  color: #777;
+}
+
+.small {
+  font-size: 0.9rem;
+}
+
+/* =======================================
+   BUTTONS
+   ======================================= */
+.btn {
+  background: #1a73e8;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+.btn:hover {
+  background: #1669c1;
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Greyed-out Voted buttons */
+.btn.voted {
+  background: #ccc !important;
+  color: #555 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* =======================================
+   CARDS (for elections/candidates)
+   ======================================= */
+.card {
+  background: #f9fafc;
+  border-radius: 10px;
+  padding: 15px 18px;
+  margin-bottom: 12px;
+  border: 1px solid #e2e8f0;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+/* =======================================
+   LAYOUT HELPERS
+   ======================================= */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.col {
+  flex: 1;
+}
+
+.align-right {
+  text-align: right;
+}
+
+/* =======================================
+   FORMS
+   ======================================= */
+input, textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus, textarea:focus {
+  border-color: #1a73e8;
+  box-shadow: 0 0 5px rgba(26, 115, 232, 0.3);
+}
+
+label {
+  font-weight: 500;
+  display: block;
+  margin-bottom: 5px;
+}
+
+/* =======================================
+   UTILITIES
+   ======================================= */
+.error {
+  color: #d93025;
+  margin: 10px 0;
+  font-weight: 500;
+}
+
+/* =======================================
+   RESPONSIVE DESIGN
+   ======================================= */
+@media (max-width: 700px) {
+  .topbar .container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .nav {
+    margin-top: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nav a {
+    font-size: 0.9rem;
+    padding: 7px 14px;
+  }
+
+  .container {
+    width: 94%;
+  }
+
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+}

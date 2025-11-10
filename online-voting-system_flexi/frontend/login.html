@@ -1,0 +1,64 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Login - Online Voting</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1 class="brand"><a href="index.html" class="brand-link">Online Voting</a></h1>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="signup.html">Signup</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <section class="panel">
+      <h2>Login</h2>
+      <form id="form" class="form">
+        <label>Email <input id="email" type="email" required /></label>
+        <label>Password <input id="password" type="password" required /></label>
+        <div class="form-actions">
+          <button class="btn" type="submit">Login</button>
+          <a class="muted small" href="signup.html">Create account</a>
+        </div>
+      </form>
+      <div id="msg" class="muted small"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      try {
+        const res = await fetch(`${API}/auth/login`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ email, password })
+        });
+        const body = await res.json();
+        if (!res.ok) return msg.innerHTML = `<span class="error">${escapeHtml(body.message || 'Login failed')}</span>`;
+        localStorage.setItem('token', body.token);
+        localStorage.setItem('user', JSON.stringify(body.user));
+        msg.innerHTML = '<span class="success">Login success — redirecting to home...</span>';
+        setTimeout(()=> location.href='index.html', 700);
+      } catch (err) {
+        msg.innerHTML = `<span class="error">Error: ${escapeHtml(err.message)}</span>`;
+      }
+    });
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (m) => ({'&':'&amp;', '<':'&lt;','>':'&gt;','"':'&quot;', "'":"&#39;"}[m])); }
+  </script>
+</body>
+</html>

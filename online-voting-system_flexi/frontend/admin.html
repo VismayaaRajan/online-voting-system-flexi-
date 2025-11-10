@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Admin - Create Election</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1 class="brand"><a href="index.html" class="brand-link">Online Voting</a></h1>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <section class="panel">
+      <h2>Create Election (Admin)</h2>
+      <div id="info" class="muted"></div>
+
+      <form id="form" class="form">
+        <label>Title <input id="title" required /></label>
+        <label>Description (optional) <textarea id="description" rows="3"></textarea></label>
+        <label>Candidates (one per line) <textarea id="candidates" rows="6" placeholder="Alice&#10;Bob&#10;Charlie" required></textarea></label>
+        <div class="form-actions">
+          <button class="btn" type="submit">Create Election</button>
+        </div>
+      </form>
+
+      <div id="msg" class="muted small"></div>
+    </section>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    const info = document.getElementById('info');
+
+    if (!token || !user) {
+      info.innerHTML = 'You must be logged in as admin. <a href="login.html">Login</a>';
+      document.getElementById('form').style.display = 'none';
+    } else if (user.role !== 'admin') {
+      info.innerHTML = 'Access denied. Admin only.';
+      document.getElementById('form').style.display = 'none';
+    } else {
+      info.innerHTML = `Logged in as <strong>${escapeHtml(user.name)}</strong> — <a href="index.html">Home</a>`;
+    }
+
+    document.getElementById('form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const candidates = document.getElementById('candidates').value.split('\n').map(s => s.trim()).filter(Boolean);
+      const msg = document.getElementById('msg');
+      msg.textContent = '';
+
+      try {
+        const res = await fetch(`${API}/elections`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ title, description, candidates })
+        });
+        const body = await res.json();
+        if (!res.ok) return msg.innerHTML = `<span class="error">${escapeHtml(body.message || 'Failed')}</span>`;
+        msg.innerHTML = '<span class="success">Election created</span>';
+        setTimeout(()=> location.href='index.html', 800);
+      } catch (err) {
+        msg.innerHTML = `<span class="error">Error: ${escapeHtml(err.message)}</span>`;
+      }
+    });
+
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (m) => ({'&':'&amp;', '<':'&lt;','>':'&gt;','"':'&quot;', "'":"&#39;"}[m])); }
+  </script>
+</body>
+</html>

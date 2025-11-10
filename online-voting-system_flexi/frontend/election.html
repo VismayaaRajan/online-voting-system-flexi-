@@ -1,0 +1,173 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Election - Vote</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <h1 class="brand"><a href="index.html" class="brand-link">Online Voting</a></h1>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <section class="panel">
+      <div id="wrap">Loading...</div>
+    </section>
+  </main>
+
+  <script>
+    // === Configuration ===
+    const API = 'http://localhost:5000/api';
+
+    // Helper: escape HTML
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (m) => ({'&':'&amp;', '<':'&lt;','>':'&gt;','"':'&quot;', "'":"&#39;"}[m])); }
+
+    // Read election id from URL
+    const params = new URLSearchParams(location.search);
+    const electionId = params.get('id');
+    if (electionId) localStorage.setItem('currentElectionId', electionId);
+
+    // Local storage helpers
+    function getVotedElections(){
+      try { return JSON.parse(localStorage.getItem('votedElections') || '[]'); } catch(e){ return []; }
+    }
+    function setVotedElections(arr){ localStorage.setItem('votedElections', JSON.stringify(arr)); }
+    function userHasVotedLocally(eId){ return getVotedElections().includes(String(eId)); }
+    function addVotedElectionLocally(eId){
+      const arr = getVotedElections();
+      if (!arr.includes(String(eId))) { arr.push(String(eId)); setVotedElections(arr); }
+    }
+
+    // Logged in user
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    // Load election
+    async function load() {
+      if (!electionId) {
+        document.getElementById('wrap').innerText = 'Missing election id';
+        return;
+      }
+      try {
+        const res = await fetch(`${API}/elections/${electionId}`);
+        if (!res.ok) throw new Error('Election not found');
+        const e = await res.json();
+        render(e);
+      } catch (err) {
+        document.getElementById('wrap').innerHTML = `<p class="error">Error: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    // Render election info
+    function render(e) {
+      const wrap = document.getElementById('wrap');
+      wrap.innerHTML = `
+        <h2>${escapeHtml(e.title)}</h2>
+        <p class="muted small">${escapeHtml(e.description || '')}</p>
+        <div id="cands"></div>
+      `;
+      const cands = document.getElementById('cands');
+      cands.innerHTML = e.candidates.map(c => `
+        <div class="card">
+          <div class="row">
+            <div class="col">
+              <strong>${escapeHtml(c.name)}</strong>
+              <p class="muted small">Votes: <span class="vote-count" data-cid="${c._id}">${c.votes}</span></p>
+            </div>
+            <div class="col align-right">
+              ${user ? `<button class="btn vote-btn" id="vote-${c._id}" data-id="${c._id}" title="Vote for ${escapeHtml(c.name)}">Vote</button>` : `<a class="btn" href="login.html">Login to vote</a>`}
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // Add click handlers
+      document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.addEventListener('click', () => vote(btn.dataset.id));
+      });
+
+      // If already voted, disable buttons
+      if (userHasVotedLocally(electionId)) {
+        disableAllVoteButtons();
+      }
+    }
+
+    // Disable all buttons visually
+    function disableAllVoteButtons(){
+      document.querySelectorAll('.vote-btn').forEach(btn => {
+        btn.disabled = true;
+        btn.textContent = 'Voted';
+        btn.classList.add('voted');
+        btn.title = 'You already voted in this election';
+      });
+    }
+
+    // Voting function
+    async function vote(candidateId) {
+      if (!token) { alert('Login required to vote'); location.href = 'login.html'; return; }
+
+      const clickedBtn = document.getElementById(`vote-${candidateId}`);
+      if (!clickedBtn) return;
+
+      clickedBtn.disabled = true;
+      clickedBtn.textContent = 'Voting...';
+      clickedBtn.classList.add('voted');
+
+      try {
+        const res = await fetch(`${API}/elections/${electionId}/vote`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ candidateId })
+        });
+
+        const body = await res.json().catch(()=>({message:'Unexpected response'}));
+
+        if (!res.ok) {
+          alert(body.message || 'You have already voted.');
+          disableAllVoteButtons();
+          addVotedElectionLocally(electionId);
+          return;
+        }
+
+        // Success update UI
+        if (body.election && body.election.candidates) {
+          body.election.candidates.forEach(c => {
+            const span = document.querySelector(`.vote-count[data-cid="${c._id}"]`);
+            if (span) span.textContent = c.votes;
+          });
+        } else {
+          const span = document.querySelector(`.vote-count[data-cid="${candidateId}"]`);
+          if (span) span.textContent = Number(span.textContent || 0) + 1;
+        }
+
+        addVotedElectionLocally(electionId);
+        disableAllVoteButtons();
+        alert('Vote recorded successfully!');
+
+      } catch (err) {
+        console.error('Vote error:', err);
+        clickedBtn.disabled = false;
+        clickedBtn.textContent = 'Vote';
+        clickedBtn.classList.remove('voted');
+        alert('An error occurred while voting. Try again.');
+      }
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      load();
+      if (userHasVotedLocally(electionId)) disableAllVoteButtons();
+    });
+  </script>
+</body>
+</html>
